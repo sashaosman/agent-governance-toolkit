@@ -1,0 +1,111 @@
+"""Policy engine: evaluates an ActionContext and returns a decision.
+
+Rules are checked in a fixed order and the first match wins, so behaviour is
+predictable and every decision can be explained by naming the rule that fired.
+"""
+
+from __future__ import annotations
+
+from .context import ActionContext, DataClassification, Decision, PolicyResult
+from .rbac import Directory
+
+_CLASSIFICATION_ORDER = {
+    DataClassification.PUBLIC: 0,
+    DataClassification.INTERNAL: 1,
+    DataClassification.CONFIDENTIAL: 2,
+    DataClassification.RESTRICTED: 3,
+}
+
+
+class PolicyEngine:
+    def __init__(
+        self,
+        directory: Directory,
+        approved_purposes: dict[str, set[str]] | None = None,
+        external_destinations: set[str] | None = None,
+        approval_tools: set[str] | None = None,
+    ) -> None:
+        self.directory = directory
+        # resource prefix -> purposes allowed to touch it
+        self.approved_purposes = approved_purposes or {}
+        # destinations considered outside the trust boundary
+        self.external_destinations = external_destinations or set()
+        # tools that always need a human in the loop
+        self.approval_tools = approval_tools or set()
+
+    def evaluate(self, ctx: ActionContext) -> PolicyResult:
+        roles = self.directory.effective_roles(ctx.caller_id, ctx.agent_id)
+        if not roles:
+            return PolicyResult(
+                Decision.BLOCK,
+                "identity",
+                "Caller and agent share no role; the agent cannot act on this "
+                "caller's behalf.",
+            )
+
+        granted = [self.directory.role(name) for name in roles]
+        granted = [r for r in granted if r is not None]
+
+        if not any(ctx.tool in r.tools for r in granted):
+            return PolicyResult(
+                Decision.BLOCK,
+                "tool_permission",
+                f"No effective role grants tool '{ctx.tool}'.",
+            )
+
+        def resource_granted(pattern: str) -> bool:
+            if pattern.endswith("*"):
+                return ctx.resource.startswith(pattern.rstrip("*"))
+            return ctx.resource == pattern or ctx.resource.startswith(
+                pattern.rstrip("/") + "/"
+            )
+
+        if not any(
+            resource_granted(pattern) for r in granted for pattern in r.resources
+        ):
+            return PolicyResult(
+                Decision.BLOCK,
+                "resource_permission",
+                f"No effective role grants resource '{ctx.resource}'.",
+            )
+
+        ceiling = max(
+            _CLASSIFICATION_ORDER[DataClassification(r.max_classification)]
+            for r in granted
+        )
+        if _CLASSIFICATION_ORDER[ctx.classification] > ceiling:
+            return PolicyResult(
+                Decision.BLOCK,
+                "data_classification",
+                f"{ctx.classification.value} data exceeds the role ceiling.",
+            )
+
+        for prefix, purposes in self.approved_purposes.items():
+            if ctx.resource.startswith(prefix) and ctx.purpose not in purposes:
+                return PolicyResult(
+                    Decision.BLOCK,
+                    "purpose_binding",
+                    f"Purpose '{ctx.purpose}' is not approved for "
+                    f"'{prefix}' resources.",
+                )
+
+        if (
+            ctx.destination in self.external_destinations
+            and ctx.classification
+            in (DataClassification.CONFIDENTIAL, DataClassification.RESTRICTED)
+        ):
+            return PolicyResult(
+                Decision.REDACT,
+                "data_transfer",
+                "Sensitive data leaving the trust boundary must be redacted "
+                "before transfer.",
+            )
+
+        if ctx.tool in self.approval_tools:
+            return PolicyResult(
+                Decision.REQUIRE_APPROVAL,
+                "human_approval",
+                f"Tool '{ctx.tool}' requires human approval before it runs.",
+            )
+
+        return PolicyResult(Decision.ALLOW, "default_allow", "All checks passed.")
