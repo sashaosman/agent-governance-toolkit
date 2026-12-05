@@ -4,6 +4,7 @@ from .audit import AuditLog
 from .context import ActionContext, DataClassification, Decision, PolicyResult
 from .engine import PolicyEngine
 from .gateway import ApprovalRequired, BlockedError, Gateway
+from .policy import Policy, PolicyError, load_policy, parse_policy
 from .rbac import Directory, Role
 
 __all__ = [
@@ -15,7 +16,11 @@ __all__ = [
     "Decision",
     "Directory",
     "Gateway",
+    "Policy",
     "PolicyEngine",
+    "PolicyError",
     "PolicyResult",
     "Role",
+    "load_policy",
+    "parse_policy",
 ]
