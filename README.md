@@ -94,12 +94,31 @@ purpose: malformed YAML, a role with no name, an unknown classification,
 or a grant pointing at a role that does not exist all raise `PolicyError`
 instead of silently dropping a rule.
 
+## Redaction
+
+When a decision comes back REDACT, the gateway masks the result by value,
+not just by field name. The redactor knows the shapes of the usual PII:
+emails, SSNs, card numbers (last four kept, it is how support verifies a
+card), phone numbers, and pasted API keys, and it walks nested dicts and
+lists. Fields named like secrets are still masked wholesale.
+
+```python
+from agent_governance import redact_text
+
+redact_text("reach alice at alice@example.com, ssn 123-45-6789")
+# 'reach alice at ***, ssn ***'
+```
+
+Custom rules are one line: `Redactor().add_rule("ticket_ref", r"\bINC-\d{6}\b")`.
+
 ## Design notes
 
 Rules evaluate in a fixed order and the first match wins: identity, tool
 permission, resource permission, classification, purpose, transfer, approval.
 Every result names the rule that fired, so a blocked caller gets an
-explanation, not a mystery.
+explanation, not a mystery. The full model, including why the order is
+fixed and what the engine deliberately refuses to do, is in
+[docs/decision-model.md](docs/decision-model.md).
 
 ## Tests
 
