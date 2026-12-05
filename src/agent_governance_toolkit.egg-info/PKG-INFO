@@ -68,6 +68,41 @@ result = gateway.call(ActionContext(
 ), customer_id="123")
 ```
 
+## Policy files
+
+Roles and grants do not have to live in code. A YAML policy file keeps
+them in one reviewable document:
+
+```yaml
+roles:
+  - name: support_reader
+    tools: [lookup_customer]
+    resources: ["db/customers/*"]
+    max_classification: confidential   # optional, defaults to internal
+
+callers:
+  alice: [support_reader]
+agents:
+  support-agent: [support_reader]
+
+approved_purposes:
+  db/customers: [customer_support]
+
+external_destinations: [partner-api]
+approval_tools: [issue_refund]
+```
+
+```python
+from agent_governance import load_policy
+
+engine = load_policy("policies.yaml").engine()
+```
+
+A full example ships in `examples/policies.yaml`. Loading is strict on
+purpose: malformed YAML, a role with no name, an unknown classification,
+or a grant pointing at a role that does not exist all raise `PolicyError`
+instead of silently dropping a rule.
+
 ## Design notes
 
 Rules evaluate in a fixed order and the first match wins: identity, tool
