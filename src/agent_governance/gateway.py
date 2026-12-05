@@ -12,6 +12,7 @@ from typing import Callable
 from .audit import AuditLog
 from .context import ActionContext, Decision
 from .engine import PolicyEngine
+from .redaction import Redactor
 
 
 class BlockedError(Exception):
@@ -23,9 +24,12 @@ class ApprovalRequired(Exception):
 
 
 class Gateway:
-    def __init__(self, engine: PolicyEngine, audit: AuditLog) -> None:
+    def __init__(
+        self, engine: PolicyEngine, audit: AuditLog, redactor: Redactor | None = None
+    ) -> None:
         self.engine = engine
         self.audit = audit
+        self.redactor = redactor or Redactor()
         self._tools: dict[str, Callable] = {}
 
     def register(self, name: str, fn: Callable) -> None:
@@ -43,8 +47,18 @@ class Gateway:
             raise KeyError(f"Tool '{ctx.tool}' is not registered")
 
         output = self._tools[ctx.tool](**kwargs)
-        if result.decision == Decision.REDACT and isinstance(output, dict):
-            return {k: "***" if _sensitive(k) else v for k, v in output.items()}
+        if result.decision == Decision.REDACT:
+            # Mask by value, not just by field name: PII hides inside
+            # free text fields, and a key based pass misses all of it.
+            # Clearly named secret fields still get masked wholesale,
+            # even when the value does not match a known pattern.
+            if isinstance(output, dict):
+                output = {
+                    k: "***" if _sensitive(k) else self.redactor.redact_value(v)
+                    for k, v in output.items()
+                }
+            else:
+                output = self.redactor.redact_value(output)
         return output
 
 

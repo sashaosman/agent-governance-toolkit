@@ -6,6 +6,7 @@ from .engine import PolicyEngine
 from .gateway import ApprovalRequired, BlockedError, Gateway
 from .policy import Policy, PolicyError, load_policy, parse_policy
 from .rbac import Directory, Role
+from .redaction import Redactor, RedactionRule, redact_text, redact_value
 
 __all__ = [
     "ActionContext",
@@ -20,7 +21,11 @@ __all__ = [
     "PolicyEngine",
     "PolicyError",
     "PolicyResult",
+    "RedactionRule",
+    "Redactor",
     "Role",
+    "redact_text",
+    "redact_value",
     "load_policy",
     "parse_policy",
 ]
