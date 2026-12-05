@@ -1,0 +1,38 @@
+# Example policy for the agent governance toolkit.
+# Load it with: load_policy("examples/policies.yaml").engine()
+
+roles:
+  - name: support_reader
+    tools: [lookup_customer]
+    resources: ["db/customers/*"]
+    max_classification: confidential
+
+  - name: billing_operator
+    tools: [lookup_customer, issue_refund]
+    resources: ["db/customers/*", "db/billing/*"]
+    max_classification: confidential
+
+  # No max_classification: defaults to internal, so this role can never
+  # touch confidential or restricted data.
+  - name: analytics_reader
+    tools: [run_report]
+    resources: ["db/reports/*"]
+
+callers:
+  alice: [support_reader]
+  bob: [billing_operator]
+  carol: [analytics_reader]
+
+agents:
+  support-agent: [support_reader, billing_operator]
+  reporting-agent: [analytics_reader]
+
+approved_purposes:
+  db/customers: [customer_support, billing]
+  db/billing: [billing]
+
+external_destinations:
+  - partner-api
+
+approval_tools:
+  - issue_refund
