@@ -9,6 +9,7 @@ description = "Policy enforcement for enterprise AI agents: identity, purpose bi
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+dependencies = ["PyYAML>=6.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
