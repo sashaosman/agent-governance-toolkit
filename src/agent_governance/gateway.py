@@ -25,17 +25,35 @@ class ApprovalRequired(Exception):
 
 class Gateway:
     def __init__(
-        self, engine: PolicyEngine, audit: AuditLog, redactor: Redactor | None = None
+        self,
+        engine: PolicyEngine,
+        audit: AuditLog,
+        redactor: Redactor | None = None,
+        dry_run: bool = False,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.redactor = redactor or Redactor()
+        self.dry_run = dry_run
         self._tools: dict[str, Callable] = {}
 
     def register(self, name: str, fn: Callable) -> None:
         self._tools[name] = fn
 
-    def call(self, ctx: ActionContext, **kwargs):
+    def preview(self, ctx: ActionContext):
+        """Evaluate a call without executing anything.
+
+        Returns the PolicyResult instead of raising, so a caller testing a
+        policy change can look at blocks and approval gates as data. Nothing
+        runs and nothing is written to the audit log: a dry run that left
+        audit records behind would make the log claim things happened that
+        never did.
+        """
+        return self.engine.evaluate(ctx)
+
+    def call(self, ctx: ActionContext, dry_run: bool | None = None, **kwargs):
+        if self.dry_run if dry_run is None else dry_run:
+            return self.preview(ctx)
         result = self.engine.evaluate(ctx)
         self.audit.append(ctx, result)
 
