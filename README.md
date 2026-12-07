@@ -94,6 +94,27 @@ purpose: malformed YAML, a role with no name, an unknown classification,
 or a grant pointing at a role that does not exist all raise `PolicyError`
 instead of silently dropping a rule.
 
+## Dry runs and explanations
+
+Trying a policy change against real calls is a bad way to learn it is too
+strict. `gateway.preview(ctx)` evaluates a call without executing anything
+and without writing to the audit log, and returns the decision instead of
+raising, so blocks and approval gates can be inspected as data. A gateway
+built with `dry_run=True` previews everything; a single call can opt in or
+out with `gateway.call(ctx, dry_run=True)`.
+
+Decisions also explain themselves in plain text, for the person whose
+request just got blocked:
+
+```python
+from agent_governance import explain
+
+explain(result, ctx)
+# 'Blocked: alice asked support-agent to run lookup_customer on
+#  db/customers/123 for marketing_export, sending the result to
+#  internal-ui. Purpose ... is not approved ...'
+```
+
 ## Redaction
 
 When a decision comes back REDACT, the gateway masks the result by value,
