@@ -3,6 +3,7 @@
 from .audit import AuditLog
 from .context import ActionContext, DataClassification, Decision, PolicyResult
 from .engine import PolicyEngine
+from .explain import explain
 from .gateway import ApprovalRequired, BlockedError, Gateway
 from .policy import Policy, PolicyError, load_policy, parse_policy
 from .rbac import Directory, Role
@@ -24,6 +25,7 @@ __all__ = [
     "RedactionRule",
     "Redactor",
     "Role",
+    "explain",
     "redact_text",
     "redact_value",
     "load_policy",
