@@ -84,3 +84,25 @@ class AuditLog:
 
     def blocked(self) -> list[AuditRecord]:
         return [r for r in self._records if r.decision == "block"]
+
+    def by_caller(self, caller_id: str) -> list[AuditRecord]:
+        """Everything one caller asked an agent to do, in order.
+
+        This is the first question in most reviews: show me what this
+        person actually got the agent to do. Before this you had to scan
+        the full record list by hand.
+        """
+        return [r for r in self._records if r.caller_id == caller_id]
+
+    def by_agent(self, agent_id: str) -> list[AuditRecord]:
+        """Everything one agent did, whoever was driving it."""
+        return [r for r in self._records if r.agent_id == agent_id]
+
+    def by_caller_and_agent(
+        self, caller_id: str, agent_id: str
+    ) -> list[AuditRecord]:
+        return [
+            r
+            for r in self._records
+            if r.caller_id == caller_id and r.agent_id == agent_id
+        ]
