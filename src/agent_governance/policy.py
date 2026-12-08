@@ -25,6 +25,7 @@ Format:
       db/customers: [customer_support]
 
     external_destinations: [partner-api]
+    denied_destinations: [blocked-vendor]
     approval_tools: [issue_refund]
 """
 
@@ -52,6 +53,7 @@ class Policy:
     approved_purposes: dict[str, set[str]] = field(default_factory=dict)
     external_destinations: set[str] = field(default_factory=set)
     approval_tools: set[str] = field(default_factory=set)
+    denied_destinations: set[str] = field(default_factory=set)
 
     def engine(self) -> PolicyEngine:
         return PolicyEngine(
@@ -59,6 +61,7 @@ class Policy:
             approved_purposes=self.approved_purposes,
             external_destinations=self.external_destinations,
             approval_tools=self.approval_tools,
+            denied_destinations=self.denied_destinations,
         )
 
 
@@ -68,6 +71,7 @@ _TOP_LEVEL_KEYS = {
     "agents",
     "approved_purposes",
     "external_destinations",
+    "denied_destinations",
     "approval_tools",
 }
 
@@ -120,6 +124,9 @@ def parse_policy(text: str) -> Policy:
         ),
         approval_tools=set(
             _string_list(doc.get("approval_tools") or [], "approval_tools")
+        ),
+        denied_destinations=set(
+            _string_list(doc.get("denied_destinations") or [], "denied_destinations")
         ),
     )
 

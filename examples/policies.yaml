@@ -34,5 +34,10 @@ approved_purposes:
 external_destinations:
   - partner-api
 
+# Nothing goes here at all, not even public data. External destinations
+# above still get traffic, just redacted when it is sensitive.
+denied_destinations:
+  - blocked-vendor
+
 approval_tools:
   - issue_refund

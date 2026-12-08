@@ -4,6 +4,7 @@ src/agent_governance/__init__.py
 src/agent_governance/audit.py
 src/agent_governance/context.py
 src/agent_governance/engine.py
+src/agent_governance/explain.py
 src/agent_governance/gateway.py
 src/agent_governance/policy.py
 src/agent_governance/rbac.py
@@ -13,6 +14,9 @@ src/agent_governance_toolkit.egg-info/SOURCES.txt
 src/agent_governance_toolkit.egg-info/dependency_links.txt
 src/agent_governance_toolkit.egg-info/requires.txt
 src/agent_governance_toolkit.egg-info/top_level.txt
+tests/test_denied_destinations.py
+tests/test_dry_run.py
 tests/test_engine.py
+tests/test_explain.py
 tests/test_policy.py
 tests/test_redaction.py

@@ -24,12 +24,18 @@ class PolicyEngine:
         approved_purposes: dict[str, set[str]] | None = None,
         external_destinations: set[str] | None = None,
         approval_tools: set[str] | None = None,
+        denied_destinations: set[str] | None = None,
     ) -> None:
         self.directory = directory
         # resource prefix -> purposes allowed to touch it
         self.approved_purposes = approved_purposes or {}
         # destinations considered outside the trust boundary
         self.external_destinations = external_destinations or set()
+        # destinations nothing may be sent to, full stop. different from
+        # external_destinations: those redact sensitive payloads, these
+        # block even a public one. think a vendor you cut off, or a region
+        # legal told you to stay out of.
+        self.denied_destinations = denied_destinations or set()
         # tools that always need a human in the loop
         self.approval_tools = approval_tools or set()
 
@@ -88,6 +94,14 @@ class PolicyEngine:
                     f"Purpose '{ctx.purpose}' is not approved for "
                     f"'{prefix}' resources.",
                 )
+
+        if ctx.destination in self.denied_destinations:
+            return PolicyResult(
+                Decision.BLOCK,
+                "destination_denied",
+                f"Destination '{ctx.destination}' is denied outright; "
+                "no data may be sent there at any classification.",
+            )
 
         if (
             ctx.destination in self.external_destinations
