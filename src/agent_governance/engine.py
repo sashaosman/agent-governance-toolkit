@@ -9,6 +9,30 @@ from __future__ import annotations
 from .context import ActionContext, DataClassification, Decision, PolicyResult
 from .rbac import Directory
 
+def destination_matches(destination: str, patterns: set[str]) -> bool:
+    """Does destination match any entry in a destination list?
+
+    Entries are exact names, a trailing wildcard (``partner-*`` matches
+    ``partner-eu`` and ``partner-us``), or a leading subdomain wildcard
+    (``*.partner.example`` matches ``api.partner.example`` but not the
+    bare ``partner.example``). One vendor usually means a family of
+    hosts, and listing every subdomain by hand is how one gets missed.
+    """
+    for pattern in patterns:
+        if pattern == "*":
+            return True
+        if pattern.startswith("*."):
+            suffix = pattern[1:]  # ".partner.example"
+            if destination.endswith(suffix) and len(destination) > len(suffix):
+                return True
+        elif pattern.endswith("*"):
+            if destination.startswith(pattern[:-1]):
+                return True
+        elif destination == pattern:
+            return True
+    return False
+
+
 _CLASSIFICATION_ORDER = {
     DataClassification.PUBLIC: 0,
     DataClassification.INTERNAL: 1,
@@ -95,7 +119,7 @@ class PolicyEngine:
                     f"'{prefix}' resources.",
                 )
 
-        if ctx.destination in self.denied_destinations:
+        if destination_matches(ctx.destination, self.denied_destinations):
             return PolicyResult(
                 Decision.BLOCK,
                 "destination_denied",
@@ -104,7 +128,7 @@ class PolicyEngine:
             )
 
         if (
-            ctx.destination in self.external_destinations
+            destination_matches(ctx.destination, self.external_destinations)
             and ctx.classification
             in (DataClassification.CONFIDENTIAL, DataClassification.RESTRICTED)
         ):
