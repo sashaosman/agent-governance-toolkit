@@ -82,6 +82,26 @@ class AuditLog:
     def records(self) -> list[AuditRecord]:
         return list(self._records)
 
+    def export_json(self, path: str, records: list[AuditRecord] | None = None) -> int:
+        """Write records out as a JSON array, hashes and all.
+
+        Auditors and SIEM tools do not want to import this package just
+        to read a log. The rows are plain dicts in AuditRecord field
+        order, so ``AuditRecord(**row)`` rebuilds them unchanged and
+        verify_chain style checks can run offline against the export.
+        Returns how many records were written.
+        """
+        from pathlib import Path
+
+        rows = self._records if records is None else records
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            json.dumps([asdict(r) for r in rows], indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        return len(rows)
+
     def blocked(self) -> list[AuditRecord]:
         return [r for r in self._records if r.decision == "block"]
 
