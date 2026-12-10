@@ -102,6 +102,24 @@ class AuditLog:
         )
         return len(rows)
 
+    @classmethod
+    def from_json(cls, path: str) -> "AuditLog":
+        """Load a log back from an export_json file, checking the chain.
+
+        A log you cannot reload is a log you cannot hand to anyone.
+        Rows are rebuilt as AuditRecords and the hash chain is verified
+        before the log is returned; a tampered export raises ValueError
+        instead of quietly becoming the record.
+        """
+        from pathlib import Path
+
+        rows = json.loads(Path(path).read_text(encoding="utf-8"))
+        log = cls()
+        log._records = [AuditRecord(**row) for row in rows]
+        if not log.verify_chain():
+            raise ValueError("audit export failed hash chain verification")
+        return log
+
     def blocked(self) -> list[AuditRecord]:
         return [r for r in self._records if r.decision == "block"]
 
