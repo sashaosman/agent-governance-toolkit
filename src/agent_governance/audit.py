@@ -126,3 +126,21 @@ class AuditLog:
             for r in self._records
             if r.caller_id == caller_id and r.agent_id == agent_id
         ]
+
+    def summary(self) -> dict:
+        """Counts by decision and by rule, for a quick health check.
+
+        Review meetings do not want the whole log, they want the shape
+        of it: how much got blocked, and which rule is doing the work.
+        Keys are sorted so two summaries diff cleanly.
+        """
+        by_decision: dict[str, int] = {}
+        by_rule: dict[str, int] = {}
+        for record in self._records:
+            by_decision[record.decision] = by_decision.get(record.decision, 0) + 1
+            by_rule[record.rule] = by_rule.get(record.rule, 0) + 1
+        return {
+            "total": len(self._records),
+            "by_decision": dict(sorted(by_decision.items())),
+            "by_rule": dict(sorted(by_rule.items())),
+        }
