@@ -14,6 +14,14 @@ from datetime import datetime, timezone
 from .context import ActionContext, PolicyResult
 
 
+def _as_utc(value):
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value
+
+
 @dataclass
 class AuditRecord:
     timestamp: str
@@ -144,6 +152,36 @@ class AuditLog:
             for r in self._records
             if r.caller_id == caller_id and r.agent_id == agent_id
         ]
+
+    def between(self, start, end) -> list[AuditRecord]:
+        """Records in a time window, inclusive on both ends.
+
+        Same question as the caller queries, but from the clock: what
+        happened during the incident, between the deploy and the page.
+        Accepts datetimes or ISO strings; naive datetimes count as UTC,
+        which is how the timestamps are stored.
+        """
+        lo = _as_utc(start)
+        hi = _as_utc(end)
+        return [r for r in self._records if lo <= _as_utc(r.timestamp) <= hi]
+
+    def counts_by_caller(self) -> dict:
+        """Decision counts split out per caller.
+
+        summary() says how much got blocked overall. This says who is
+        hitting the blocks, which is usually the more useful number in
+        a review: one caller retrying against a rule looks very
+        different from everyone hitting it once. Sorted at both levels
+        so two runs diff cleanly.
+        """
+        per_caller: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_caller.setdefault(record.caller_id, {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            caller: dict(sorted(counts.items()))
+            for caller, counts in sorted(per_caller.items())
+        }
 
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.

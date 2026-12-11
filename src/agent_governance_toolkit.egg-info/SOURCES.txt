@@ -15,7 +15,9 @@ src/agent_governance_toolkit.egg-info/dependency_links.txt
 src/agent_governance_toolkit.egg-info/requires.txt
 src/agent_governance_toolkit.egg-info/top_level.txt
 tests/test_audit_export.py
+tests/test_audit_import.py
 tests/test_audit_queries.py
+tests/test_audit_summary.py
 tests/test_denied_destinations.py
 tests/test_dry_run.py
 tests/test_engine.py
