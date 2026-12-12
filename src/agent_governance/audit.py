@@ -153,6 +153,15 @@ class AuditLog:
             if r.caller_id == caller_id and r.agent_id == agent_id
         ]
 
+    def by_destination(self, destination: str) -> list[AuditRecord]:
+        """Everything sent, or tried, to one destination.
+
+        When a partner says they received data they should not have,
+        this is the list you pull first. Exact match, in log order,
+        blocked attempts included for the same reason as by_caller.
+        """
+        return [r for r in self._records if r.destination == destination]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 
