@@ -91,6 +91,36 @@ class Redactor:
         logging *that* redaction happened without logging the value."""
         return [rule.name for rule in self.rules if rule.pattern.search(text)]
 
+    def report(self, value) -> dict[str, int]:
+        """Counts of how many values each rule would mask, no values kept.
+
+        A gateway call that redacts should be able to say "two emails
+        and a card went out masked" in its log line. Saying which rule
+        fired how many times is safe; keeping the matched text around
+        to build that sentence would defeat the point.
+        """
+        counts: dict[str, int] = {}
+
+        def walk(item) -> None:
+            if isinstance(item, str):
+                for rule in self.rules:
+                    hits = len(rule.pattern.findall(item))
+                    if hits:
+                        counts[rule.name] = counts.get(rule.name, 0) + hits
+            elif isinstance(item, dict):
+                for v in item.values():
+                    walk(v)
+            elif isinstance(item, (list, tuple)):
+                for v in item:
+                    walk(v)
+
+        walk(value)
+        return dict(sorted(counts.items()))
+
+    def redact_with_report(self, value):
+        """Redacted value plus its report, for callers that log both."""
+        return self.redact_value(value), self.report(value)
+
 
 _default = Redactor()
 
@@ -101,3 +131,7 @@ def redact_text(text: str) -> str:
 
 def redact_value(value):
     return _default.redact_value(value)
+
+
+def redaction_report(value) -> dict[str, int]:
+    return _default.report(value)
