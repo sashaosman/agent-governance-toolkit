@@ -192,6 +192,25 @@ class AuditLog:
             for caller, counts in sorted(per_caller.items())
         }
 
+    def counts_by_destination(self) -> dict:
+        """Decision counts split out per destination.
+
+        counts_by_caller answers who is driving the traffic. This is
+        the other end of the same question: where is the data going,
+        and how much of what heads to one place gets blocked or
+        redacted on the way. That is usually the number a partner
+        review asks for first. Sorted at both levels, same as the
+        caller version, so exports diff cleanly.
+        """
+        per_dest: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_dest.setdefault(record.destination, {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            dest: dict(sorted(counts.items()))
+            for dest, counts in sorted(per_dest.items())
+        }
+
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
 

@@ -15,6 +15,7 @@ src/agent_governance_toolkit.egg-info/dependency_links.txt
 src/agent_governance_toolkit.egg-info/requires.txt
 src/agent_governance_toolkit.egg-info/top_level.txt
 tests/test_audit_caller_counts.py
+tests/test_audit_destination.py
 tests/test_audit_export.py
 tests/test_audit_import.py
 tests/test_audit_queries.py
@@ -26,4 +27,5 @@ tests/test_engine.py
 tests/test_explain.py
 tests/test_policy.py
 tests/test_redaction.py
+tests/test_redaction_report.py
 tests/test_wildcard_destinations.py
