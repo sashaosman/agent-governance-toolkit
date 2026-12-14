@@ -211,6 +211,25 @@ class AuditLog:
             for dest, counts in sorted(per_dest.items())
         }
 
+    def counts_by_agent(self) -> dict:
+        """Decision counts split out per agent.
+
+        Callers and destinations are the two ends people ask about
+        first, but when one agent starts getting blocked a lot more
+        than the others, the interesting question is which agent it
+        is: a misconfigured agent and a caller pushing against a rule
+        look identical in the overall totals. Sorted at both levels,
+        same as counts_by_caller, so exports diff cleanly.
+        """
+        per_agent: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_agent.setdefault(record.agent_id, {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            agent: dict(sorted(counts.items()))
+            for agent, counts in sorted(per_agent.items())
+        }
+
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
 
