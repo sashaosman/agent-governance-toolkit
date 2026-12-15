@@ -260,6 +260,25 @@ class AuditLog:
             for tool, counts in sorted(per_tool.items())
         }
 
+    def counts_by_purpose(self) -> dict:
+        """Decision counts split out per purpose.
+
+        The other counts split by who, which agent, which tool and
+        where the data went. Purpose is the remaining axis, and in a
+        governance review it is often the first one: is the traffic
+        under one approved purpose behaving, while another purpose
+        keeps hitting blocks. Sorted at both levels, same as the
+        rest, so exports diff cleanly.
+        """
+        per_purpose: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_purpose.setdefault(record.purpose, {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            purpose: dict(sorted(counts.items()))
+            for purpose, counts in sorted(per_purpose.items())
+        }
+
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
 
