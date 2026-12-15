@@ -162,6 +162,17 @@ class AuditLog:
         """
         return [r for r in self._records if r.destination == destination]
 
+    def by_tool(self, tool: str) -> list[AuditRecord]:
+        """Everything done, or tried, through one tool.
+
+        Caller, agent and destination each answer one side of a
+        review. Tool is the fourth: when a tool turns out to be
+        riskier than anyone thought, this is the list of everywhere
+        it already ran. Exact match, in log order, blocked attempts
+        included for the same reason as by_caller.
+        """
+        return [r for r in self._records if r.tool == tool]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 
