@@ -241,6 +241,25 @@ class AuditLog:
             for agent, counts in sorted(per_agent.items())
         }
 
+    def counts_by_tool(self) -> dict:
+        """Decision counts split out per tool.
+
+        Caller, agent and destination counts each cover one side of
+        the traffic. Tool is the fourth side: when one tool accounts
+        for most of the blocks, that points at the tool's grants or
+        at what callers feed it, not at any single caller. Sorted at
+        both levels, same as counts_by_caller, so exports diff
+        cleanly.
+        """
+        per_tool: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_tool.setdefault(record.tool, {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            tool: dict(sorted(counts.items()))
+            for tool, counts in sorted(per_tool.items())
+        }
+
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
 
