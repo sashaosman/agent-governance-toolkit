@@ -173,6 +173,17 @@ class AuditLog:
         """
         return [r for r in self._records if r.tool == tool]
 
+    def by_purpose(self, purpose: str) -> list[AuditRecord]:
+        """Everything done, or tried, under one purpose.
+
+        counts_by_purpose says how the traffic under a purpose is
+        landing. This is the records behind that number: when a
+        purpose starts hitting blocks, these are the calls to read,
+        in log order, blocked attempts included like the other
+        queries.
+        """
+        return [r for r in self._records if r.purpose == purpose]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 
