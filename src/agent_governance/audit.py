@@ -184,6 +184,16 @@ class AuditLog:
         """
         return [r for r in self._records if r.purpose == purpose]
 
+    def by_resource(self, resource: str) -> list[AuditRecord]:
+        """Everything that touched one resource, whoever asked.
+
+        The resource side of by_caller: when one record looks wrong,
+        or a customer asks what an agent saw in their file, this is
+        the list, across callers and agents, in log order. Exact
+        match, blocked attempts included like the other queries.
+        """
+        return [r for r in self._records if r.resource == resource]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 
