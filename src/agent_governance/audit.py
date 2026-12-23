@@ -300,6 +300,25 @@ class AuditLog:
             for purpose, counts in sorted(per_purpose.items())
         }
 
+    def counts_by_resource(self) -> dict:
+        """Decision counts split out per resource.
+
+        The counts so far split by who asked, which agent, which tool,
+        what purpose and where the data went. Resource is the thing
+        being touched, and it is the cut a customer question lands on:
+        how much traffic hit this one record, and how much of it got
+        blocked. Sorted at both levels, same as the rest, so exports
+        diff cleanly.
+        """
+        per_resource: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_resource.setdefault(record.resource, {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            resource: dict(sorted(counts.items()))
+            for resource, counts in sorted(per_resource.items())
+        }
+
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
 
