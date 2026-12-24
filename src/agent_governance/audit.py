@@ -194,6 +194,21 @@ class AuditLog:
         """
         return [r for r in self._records if r.resource == resource]
 
+    def by_decision(self, decision) -> list[AuditRecord]:
+        """Everything that landed one way, whichever rule decided it.
+
+        The queries so far cut by who, which agent, which tool, what
+        purpose and where the data went. Decision is the outcome cut:
+        show me everything that got blocked, or everything that needed
+        approval, in log order. Accepts the Decision enum or its plain
+        string value, since scripts reading an export only have the
+        string.
+        """
+        from .context import Decision
+
+        wanted = decision.value if isinstance(decision, Decision) else decision
+        return [r for r in self._records if r.decision == wanted]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 

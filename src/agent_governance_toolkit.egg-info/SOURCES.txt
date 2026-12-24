@@ -23,6 +23,7 @@ tests/test_audit_import.py
 tests/test_audit_purpose_counts.py
 tests/test_audit_purpose_query.py
 tests/test_audit_queries.py
+tests/test_audit_resource_counts.py
 tests/test_audit_resource_query.py
 tests/test_audit_summary.py
 tests/test_audit_time_range.py
