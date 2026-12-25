@@ -209,6 +209,18 @@ class AuditLog:
         wanted = decision.value if isinstance(decision, Decision) else decision
         return [r for r in self._records if r.decision == wanted]
 
+    def by_rule(self, rule: str) -> list[AuditRecord]:
+        """Everything one rule decided, whatever the outcome was.
+
+        by_decision cuts by how calls landed. This cuts by why: when
+        a rule starts firing more than anyone expected, or a review
+        asks what a rule has actually caught, these are the records
+        to read. Summary counts by rule already, this is the list
+        behind that count, in log order, blocked attempts included
+        like the other queries.
+        """
+        return [r for r in self._records if r.rule == rule]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 

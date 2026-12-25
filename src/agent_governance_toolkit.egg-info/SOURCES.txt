@@ -16,6 +16,7 @@ src/agent_governance_toolkit.egg-info/requires.txt
 src/agent_governance_toolkit.egg-info/top_level.txt
 tests/test_audit_agent_counts.py
 tests/test_audit_caller_counts.py
+tests/test_audit_decision_query.py
 tests/test_audit_destination.py
 tests/test_audit_destination_counts.py
 tests/test_audit_export.py
