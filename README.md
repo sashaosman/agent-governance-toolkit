@@ -132,6 +132,19 @@ redact_text("reach alice at alice@example.com, ssn 123-45-6789")
 
 Custom rules are one line: `Redactor().add_rule("ticket_ref", r"\bINC-\d{6}\b")`.
 
+## Integrations
+
+**LangChain** (https://github.com/langchain-ai/langchain, MIT License).
+LangChain tools share one shape, a `name` and an `invoke(input)`
+method, and `agent_governance.langchain_tools.GovernedTool` wraps any
+tool with that shape so every call is policy checked and audited
+through the gateway before the tool runs. The adapter never imports
+LangChain, so it works with a real LangChain tool or any object with
+the same shape; install the `langchain` extra
+(`pip install agent-governance-toolkit[langchain]`) when you want
+LangChain's own tool classes alongside it. No LangChain code is
+copied or vendored here.
+
 ## Design notes
 
 Rules evaluate in a fixed order and the first match wins: identity, tool

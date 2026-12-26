@@ -13,6 +13,7 @@ dependencies = ["PyYAML>=6.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+langchain = ["langchain-core>=0.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
