@@ -2,3 +2,6 @@ PyYAML>=6.0
 
 [dev]
 pytest>=8
+
+[langchain]
+langchain-core>=0.3

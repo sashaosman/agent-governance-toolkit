@@ -6,6 +6,7 @@ src/agent_governance/context.py
 src/agent_governance/engine.py
 src/agent_governance/explain.py
 src/agent_governance/gateway.py
+src/agent_governance/langchain_tools.py
 src/agent_governance/policy.py
 src/agent_governance/rbac.py
 src/agent_governance/redaction.py
@@ -16,6 +17,7 @@ src/agent_governance_toolkit.egg-info/requires.txt
 src/agent_governance_toolkit.egg-info/top_level.txt
 tests/test_audit_agent_counts.py
 tests/test_audit_caller_counts.py
+tests/test_audit_classification_query.py
 tests/test_audit_decision_query.py
 tests/test_audit_destination.py
 tests/test_audit_destination_counts.py
@@ -26,6 +28,7 @@ tests/test_audit_purpose_query.py
 tests/test_audit_queries.py
 tests/test_audit_resource_counts.py
 tests/test_audit_resource_query.py
+tests/test_audit_rule_query.py
 tests/test_audit_summary.py
 tests/test_audit_time_range.py
 tests/test_audit_tool_counts.py
@@ -34,6 +37,7 @@ tests/test_denied_destinations.py
 tests/test_dry_run.py
 tests/test_engine.py
 tests/test_explain.py
+tests/test_langchain_tools.py
 tests/test_policy.py
 tests/test_redaction.py
 tests/test_redaction_report.py

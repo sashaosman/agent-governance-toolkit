@@ -221,6 +221,27 @@ class AuditLog:
         """
         return [r for r in self._records if r.rule == rule]
 
+    def by_classification(self, classification) -> list[AuditRecord]:
+        """Everything that touched data at one classification level.
+
+        The other queries cut by who, which tool and where the data
+        went. Classification is the sensitivity cut: when a review
+        asks what an agent did with restricted data, or whether
+        confidential data ever left through a given path, these are
+        the records to read. Accepts the DataClassification enum or
+        its plain string value, like by_decision, since scripts
+        reading an export only have the string. In log order,
+        blocked attempts included like the other queries.
+        """
+        from .context import DataClassification
+
+        wanted = (
+            classification.value
+            if isinstance(classification, DataClassification)
+            else classification
+        )
+        return [r for r in self._records if r.classification == wanted]
+
     def between(self, start, end) -> list[AuditRecord]:
         """Records in a time window, inclusive on both ends.
 
@@ -233,6 +254,24 @@ class AuditLog:
         hi = _as_utc(end)
         return [r for r in self._records if lo <= _as_utc(r.timestamp) <= hi]
 
+    def _counts_by(self, field: str) -> dict:
+        """Decision counts split out per value of one record field.
+
+        Every counts_by_* below is this one walk with a different
+        field: tally decisions per field value, then sort at both
+        levels so two runs diff cleanly. The public methods keep
+        their own names and docstrings because callers and reviews
+        ask for them by name.
+        """
+        per_value: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            bucket = per_value.setdefault(getattr(record, field), {})
+            bucket[record.decision] = bucket.get(record.decision, 0) + 1
+        return {
+            value: dict(sorted(counts.items()))
+            for value, counts in sorted(per_value.items())
+        }
+
     def counts_by_caller(self) -> dict:
         """Decision counts split out per caller.
 
@@ -242,14 +281,7 @@ class AuditLog:
         different from everyone hitting it once. Sorted at both levels
         so two runs diff cleanly.
         """
-        per_caller: dict[str, dict[str, int]] = {}
-        for record in self._records:
-            bucket = per_caller.setdefault(record.caller_id, {})
-            bucket[record.decision] = bucket.get(record.decision, 0) + 1
-        return {
-            caller: dict(sorted(counts.items()))
-            for caller, counts in sorted(per_caller.items())
-        }
+        return self._counts_by("caller_id")
 
     def counts_by_destination(self) -> dict:
         """Decision counts split out per destination.
@@ -261,14 +293,7 @@ class AuditLog:
         review asks for first. Sorted at both levels, same as the
         caller version, so exports diff cleanly.
         """
-        per_dest: dict[str, dict[str, int]] = {}
-        for record in self._records:
-            bucket = per_dest.setdefault(record.destination, {})
-            bucket[record.decision] = bucket.get(record.decision, 0) + 1
-        return {
-            dest: dict(sorted(counts.items()))
-            for dest, counts in sorted(per_dest.items())
-        }
+        return self._counts_by("destination")
 
     def counts_by_agent(self) -> dict:
         """Decision counts split out per agent.
@@ -280,14 +305,7 @@ class AuditLog:
         look identical in the overall totals. Sorted at both levels,
         same as counts_by_caller, so exports diff cleanly.
         """
-        per_agent: dict[str, dict[str, int]] = {}
-        for record in self._records:
-            bucket = per_agent.setdefault(record.agent_id, {})
-            bucket[record.decision] = bucket.get(record.decision, 0) + 1
-        return {
-            agent: dict(sorted(counts.items()))
-            for agent, counts in sorted(per_agent.items())
-        }
+        return self._counts_by("agent_id")
 
     def counts_by_tool(self) -> dict:
         """Decision counts split out per tool.
@@ -299,14 +317,7 @@ class AuditLog:
         both levels, same as counts_by_caller, so exports diff
         cleanly.
         """
-        per_tool: dict[str, dict[str, int]] = {}
-        for record in self._records:
-            bucket = per_tool.setdefault(record.tool, {})
-            bucket[record.decision] = bucket.get(record.decision, 0) + 1
-        return {
-            tool: dict(sorted(counts.items()))
-            for tool, counts in sorted(per_tool.items())
-        }
+        return self._counts_by("tool")
 
     def counts_by_purpose(self) -> dict:
         """Decision counts split out per purpose.
@@ -318,14 +329,7 @@ class AuditLog:
         keeps hitting blocks. Sorted at both levels, same as the
         rest, so exports diff cleanly.
         """
-        per_purpose: dict[str, dict[str, int]] = {}
-        for record in self._records:
-            bucket = per_purpose.setdefault(record.purpose, {})
-            bucket[record.decision] = bucket.get(record.decision, 0) + 1
-        return {
-            purpose: dict(sorted(counts.items()))
-            for purpose, counts in sorted(per_purpose.items())
-        }
+        return self._counts_by("purpose")
 
     def counts_by_resource(self) -> dict:
         """Decision counts split out per resource.
@@ -337,14 +341,7 @@ class AuditLog:
         blocked. Sorted at both levels, same as the rest, so exports
         diff cleanly.
         """
-        per_resource: dict[str, dict[str, int]] = {}
-        for record in self._records:
-            bucket = per_resource.setdefault(record.resource, {})
-            bucket[record.decision] = bucket.get(record.decision, 0) + 1
-        return {
-            resource: dict(sorted(counts.items()))
-            for resource, counts in sorted(per_resource.items())
-        }
+        return self._counts_by("resource")
 
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
