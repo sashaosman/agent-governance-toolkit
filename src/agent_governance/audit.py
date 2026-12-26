@@ -343,6 +343,18 @@ class AuditLog:
         """
         return self._counts_by("resource")
 
+    def counts_by_classification(self) -> dict:
+        """Decision counts split out per classification level.
+
+        by_classification gives the records at one level. This is
+        the shape across all of them: how much restricted traffic
+        there is next to the public stuff, and how much of each
+        level gets blocked or held for approval. That split is
+        usually what a data review asks for first. Sorted at both
+        levels, same as the rest, so exports diff cleanly.
+        """
+        return self._counts_by("classification")
+
     def summary(self) -> dict:
         """Counts by decision and by rule, for a quick health check.
 
