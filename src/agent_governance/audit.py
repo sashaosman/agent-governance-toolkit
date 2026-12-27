@@ -343,6 +343,18 @@ class AuditLog:
         """
         return self._counts_by("resource")
 
+    def counts_by_rule(self) -> dict:
+        """Decision counts split out per rule.
+
+        summary() already totals by rule, but it flattens the
+        decisions away: a rule that mostly allows and sometimes
+        blocks looks the same there as one that only blocks. This
+        keeps the split, so a review can see how each rule is
+        actually landing. Sorted at both levels, same as the rest,
+        so exports diff cleanly.
+        """
+        return self._counts_by("rule")
+
     def counts_by_classification(self) -> dict:
         """Decision counts split out per classification level.
 
