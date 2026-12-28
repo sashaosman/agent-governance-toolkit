@@ -153,6 +153,25 @@ class AuditLog:
             if r.caller_id == caller_id and r.agent_id == agent_id
         ]
 
+    def by_agent_and_decision(self, agent_id: str, decision) -> list[AuditRecord]:
+        """One agent's records that landed one way.
+
+        by_agent shows everything an agent did and by_decision shows
+        everything that landed one way, but a review usually wants
+        the overlap: what did this agent get blocked on. Doing that
+        by hand means filtering one list against the other in every
+        script. Accepts the Decision enum or its string value, like
+        by_decision. In log order, blocked attempts included.
+        """
+        from .context import Decision
+
+        wanted = decision.value if isinstance(decision, Decision) else decision
+        return [
+            r
+            for r in self._records
+            if r.agent_id == agent_id and r.decision == wanted
+        ]
+
     def by_destination(self, destination: str) -> list[AuditRecord]:
         """Everything sent, or tried, to one destination.
 
