@@ -172,6 +172,23 @@ class AuditLog:
             if r.agent_id == agent_id and r.decision == wanted
         ]
 
+    def by_caller_and_decision(self, caller_id: str, decision) -> list[AuditRecord]:
+        """One caller's records that landed one way.
+
+        The mirror of by_agent_and_decision, from the caller's side:
+        what did alice get blocked on, across every agent she went
+        through. Accepts the Decision enum or its string value, like
+        by_decision. In log order, blocked attempts included.
+        """
+        from .context import Decision
+
+        wanted = decision.value if isinstance(decision, Decision) else decision
+        return [
+            r
+            for r in self._records
+            if r.caller_id == caller_id and r.decision == wanted
+        ]
+
     def by_destination(self, destination: str) -> list[AuditRecord]:
         """Everything sent, or tried, to one destination.
 
