@@ -189,6 +189,24 @@ class AuditLog:
             if r.caller_id == caller_id and r.decision == wanted
         ]
 
+    def by_tool_and_decision(self, tool: str, decision) -> list[AuditRecord]:
+        """One tool's records that landed one way.
+
+        The tool side of by_caller_and_decision: when a tool starts
+        getting blocked a lot, this is the list to read, not the
+        whole by_tool output with the allowed calls mixed in.
+        Accepts the Decision enum or its string value, like
+        by_decision. In log order, blocked attempts included.
+        """
+        from .context import Decision
+
+        wanted = decision.value if isinstance(decision, Decision) else decision
+        return [
+            r
+            for r in self._records
+            if r.tool == tool and r.decision == wanted
+        ]
+
     def by_destination(self, destination: str) -> list[AuditRecord]:
         """Everything sent, or tried, to one destination.
 
