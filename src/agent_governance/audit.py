@@ -207,6 +207,21 @@ class AuditLog:
             if r.tool == tool and r.decision == wanted
         ]
 
+    def by_caller_and_tool(self, caller_id: str, tool: str) -> list[AuditRecord]:
+        """One caller's records through one tool.
+
+        by_caller shows everything a caller did and by_tool shows
+        everyone who used a tool, but a review usually wants the
+        overlap: what did alice actually run through lookup_customer.
+        In log order, blocked attempts included like the other
+        combined queries.
+        """
+        return [
+            r
+            for r in self._records
+            if r.caller_id == caller_id and r.tool == tool
+        ]
+
     def by_destination(self, destination: str) -> list[AuditRecord]:
         """Everything sent, or tried, to one destination.
 

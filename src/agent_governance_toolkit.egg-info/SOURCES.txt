@@ -36,6 +36,7 @@ tests/test_audit_rule_query.py
 tests/test_audit_summary.py
 tests/test_audit_time_range.py
 tests/test_audit_tool_counts.py
+tests/test_audit_tool_decision_query.py
 tests/test_audit_tool_query.py
 tests/test_denied_destinations.py
 tests/test_dry_run.py
