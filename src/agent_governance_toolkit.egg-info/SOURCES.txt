@@ -19,6 +19,7 @@ tests/test_audit_agent_counts.py
 tests/test_audit_agent_decision_query.py
 tests/test_audit_caller_counts.py
 tests/test_audit_caller_decision_query.py
+tests/test_audit_caller_tool_query.py
 tests/test_audit_classification_counts.py
 tests/test_audit_classification_query.py
 tests/test_audit_decision_query.py

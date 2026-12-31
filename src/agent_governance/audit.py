@@ -222,6 +222,20 @@ class AuditLog:
             if r.caller_id == caller_id and r.tool == tool
         ]
 
+    def by_agent_and_tool(self, agent_id: str, tool: str) -> list[AuditRecord]:
+        """One agent's records through one tool.
+
+        The agent side of by_caller_and_tool: when one agent leans
+        on one tool much harder than the others, this is the list
+        to read, whoever was driving it. In log order, blocked
+        attempts included like the other combined queries.
+        """
+        return [
+            r
+            for r in self._records
+            if r.agent_id == agent_id and r.tool == tool
+        ]
+
     def by_destination(self, destination: str) -> list[AuditRecord]:
         """Everything sent, or tried, to one destination.
 
