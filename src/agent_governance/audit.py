@@ -236,6 +236,23 @@ class AuditLog:
             if r.agent_id == agent_id and r.tool == tool
         ]
 
+    def by_caller_and_destination(
+        self, caller_id: str, destination: str
+    ) -> list[AuditRecord]:
+        """One caller's records headed to one destination.
+
+        by_caller shows everything a caller did and by_destination
+        shows everyone who sent somewhere, but a partner review
+        usually wants the overlap: what did alice actually send to
+        this one place. In log order, blocked attempts included
+        like the other combined queries.
+        """
+        return [
+            r
+            for r in self._records
+            if r.caller_id == caller_id and r.destination == destination
+        ]
+
     def by_destination(self, destination: str) -> list[AuditRecord]:
         """Everything sent, or tried, to one destination.
 
